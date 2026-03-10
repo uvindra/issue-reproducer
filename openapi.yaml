@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: Environment Variable Reader API
+  description: A simple API service that reads and returns environment variables based on provided names
+  version: 1.0.0
+  contact:
+    name: API Support
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:9090
+    description: Local development server
+  - url: https://api.example.com
+    description: Production server
+paths:
+  /vars:
+    get:
+      summary: Get environment variables
+      description: Retrieves environment variables by their names. Multiple names can be specified using multiple 'name' query parameters.
+      operationId: getEnvironmentVariables
+      parameters:
+        - name: name
+          in: query
+          description: Name of the environment variable to retrieve. Can be specified multiple times to get multiple variables.
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+          example: ["DATABASE_URL", "API_KEY", "PORT"]
+      responses:
+        '200':
+          description: Successfully retrieved environment variables
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+              examples:
+                single_variable:
+                  summary: Single environment variable
+                  value:
+                    variables:
+                      - name: "DATABASE_URL"
+                        value: "postgres://localhost:5432/mydb"
+                multiple_variables:
+                  summary: Multiple environment variables
+                  value:
+                    variables:
+                      - name: "DATABASE_URL"
+                        value: "postgres://localhost:5432/mydb"
+                      - name: "API_KEY"
+                        value: "abc123xyz"
+                      - name: "PORT"
+                        value: "9090"
+                empty_response:
+                  summary: No variables requested
+                  value:
+                    variables: []
+components:
+  schemas:
+    Pair:
+      type: object
+      description: A name-value pair representing an environment variable
+      required:
+        - name
+        - value
+      properties:
+        name:
+          type: string
+          description: The name of the environment variable
+          example: "DATABASE_URL"
+        value:
+          type: string
+          description: The value of the environment variable (empty string if not set)
+          example: "postgres://localhost:5432/mydb"
+    Response:
+      type: object
+      description: The response containing requested environment variables
+      required:
+        - variables
+      properties:
+        variables:
+          type: array
+          description: Array of environment variable name-value pairs
+          items:
+            $ref: '#/components/schemas/Pair'
+          example:
+            - name: "DATABASE_URL"
+              value: "postgres://localhost:5432/mydb"
+            - name: "API_KEY"
+              value: "abc123xyz"
+tags:
+  - name: Environment Variables
+    description: Operations related to environment variable retrieval
