@@ -1,5 +1,5 @@
 # +required The configuration file schema version
-schemaVersion: 1.2
+schemaVersion: 0
 
 # +optional Incoming connection details for the component
 endpoints:
